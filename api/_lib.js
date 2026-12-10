@@ -1,9 +1,21 @@
 import crypto from 'node:crypto';
 
-export const USERS = (process.env.APP_USERS || 'reihannudin,jennigwen')
-  .split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+export const USERS = ['reihannudin', 'jennigwen'];
 
-const SECRET = process.env.AUTH_SECRET || '';
+// Login pakai email (atau nama pendek) -> id pemain di game.
+const ACCOUNTS = {
+  'reihannudin24@gmail.com': 'reihannudin',
+  'jennigwen25@gmail.com': 'jennigwen',
+};
+export function resolveUser(input) {
+  const s = String(input).trim().toLowerCase();
+  if (ACCOUNTS[s]) return ACCOUNTS[s];
+  const hit = Object.entries(ACCOUNTS).find(([e, id]) => s === id || s === e.split('@')[0]);
+  return hit ? hit[1] : null;
+}
+
+export const PASSWORD = process.env.APP_PASSWORD || 'santatellme';
+const SECRET = process.env.AUTH_SECRET || 'pohon-natal-reihannudin-jennigwen-2026-secret';
 const b64 = s => Buffer.from(s).toString('base64url');
 const mac = body => crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
 
