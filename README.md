@@ -1,51 +1,36 @@
 # Pohon Natalku — versi Vercel
 
-Game merawat pohon Natal 14 hari untuk dua pemain (reihannudin & jennigwen).
+Kamar Natal yang bisa dihias bebas. Tanpa login, tanpa misi, semua hiasan langsung terbuka.
+
+- **Pohon**: pilih ukuran sedang atau besar, pasang hiasan, kado, lampu, dan salju.
+- **Tembok**: pilih warna, motif, dan pajangan.
+- **Musik**: ketuk pemutar piringan hitam atau buka tab Musik. Ada 10 lagu: 7 lewat pemutar resmi YouTube (butuh internet), 3 lagu domain publik versi kotak musik.
+- **Lagu otomatis**: lagu pertama diputar saat halaman dibuka. Kalau browser menahan suara, lagunya mulai di ketukan pertama.
+- **Foto**: ambil gambar kamar, lalu bagikan atau download sebagai PNG.
+- **Geser / Hapus / Batalkan / Kosongkan** berlaku untuk semuanya.
+
+`index.html` bisa dibuka langsung di browser; hiasan tersimpan di perangkat itu.
+Lagu YouTube tidak bisa diputar dari file. Untuk mencobanya di laptop, jalankan `npm start` lalu buka http://localhost:5173.
 
 ## Isi folder
 
 ```
-index.html      halaman game
-api/login.js    cek nama pengguna + kata sandi di server, memberi token login
-api/tree.js     simpan & ambil pohon bersama (Upstash Redis)
-api/_lib.js     fungsi bersama (token, koneksi Redis)
+index.html      halaman utama
+api/tree.js     simpan & ambil hiasan bersama (Upstash Redis)
+api/_lib.js     koneksi Redis
 package.json
 ```
 
-## Environment variables yang dibutuhkan
+## Deploy ke Vercel
 
-| Nama | Isi |
-|---|---|
-| `APP_PASSWORD` | kata sandi login, misalnya `santatellme` |
-| `AUTH_SECRET` | teks acak panjang (minimal 32 karakter), untuk menandatangani token login |
-| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | otomatis terisi saat Upstash Redis dihubungkan |
-| `APP_USERS` | opsional, default `reihannudin,jennigwen` |
+1. Di vercel.com: **Add New → Project**, pilih repo ini, Framework Preset **Other**, klik **Deploy**.
+2. Supaya hiasannya sama di semua perangkat: tab **Storage → Create Database → Upstash for Redis**, **Connect** ke project, lalu **Redeploy**. `KV_REST_API_URL` dan `KV_REST_API_TOKEN` terisi otomatis.
 
-Membuat `AUTH_SECRET` di terminal: `openssl rand -hex 32`
-
-## Deploy lewat dashboard (tanpa terminal)
-
-1. Buat repo baru di GitHub, lalu upload semua file di folder ini.
-2. Di vercel.com: **Add New → Project**, pilih repo tadi, Framework Preset **Other**, klik **Deploy**.
-3. Di project: tab **Storage → Create Database → Upstash for Redis** (paket gratis), lalu **Connect** ke project ini.
-4. **Settings → Environment Variables**: tambahkan `APP_PASSWORD` dan `AUTH_SECRET`.
-5. **Deployments → titik tiga di deploy terakhir → Redeploy** supaya variabel baru terbaca.
-
-## Deploy lewat terminal
-
-```bash
-npm i -g vercel
-cd pohon-natalku
-vercel                      # login & buat project
-vercel env add APP_PASSWORD
-vercel env add AUTH_SECRET
-# hubungkan Upstash Redis dari tab Storage di dashboard, lalu:
-vercel --prod
-```
+Tanpa Redis halaman tetap jalan, tapi hiasan hanya tersimpan di perangkat masing-masing.
+`APP_PASSWORD`, `AUTH_SECRET`, dan `APP_USERS` tidak dipakai lagi.
 
 ## Catatan
 
-- Data pohon disimpan di Redis dengan kunci `pohon-natal:v` dan `pohon-natal:s`. Hapus dua kunci itu dari dashboard Upstash kalau mau mulai dari nol.
-- Halaman mengecek pohon terbaru setiap 6 detik. Kalau kalian berdua beraksi di detik yang sama, aksi yang kalah diminta diulang (tidak saling timpa).
-- Login berlaku 30 hari. Mengganti `AUTH_SECRET` memaksa semua orang login ulang.
-- Mode latihan tetap disimpan di browser masing-masing saja.
+- Karena tanpa login, siapa pun yang punya tautannya bisa melihat dan mengubah hiasan bersama.
+- Data disimpan dengan kunci `pohon-natal:bebas:v` dan `pohon-natal:bebas:s`. Data versi lama (`pohon-natal:v`, `pohon-natal:s`) tidak diubah.
+- Halaman mengecek hiasan terbaru setiap 6 detik. Kalau dua orang mengubah di detik yang sama, perubahan yang kalah diminta diulang.
